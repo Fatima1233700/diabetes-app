@@ -1,0 +1,49 @@
+from flask import Flask, render_template, request
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/predict', methods=['POST'])
+def predict():
+    try:
+        # استقبال البيانات المدخلة من استمارة الهاتف
+        age = int(request.form.get('age', 0))
+        bmi = float(request.form.get('bmi', 0))
+        family_history = request.form.get('family_history') # 'yes' or 'no'
+        
+        # حساب تقريبي بسيط لمخاطر السكري
+        score = 0
+        if age > 45:
+            score += 2
+        elif age > 35:
+            score += 1
+            
+        if bmi > 30:
+            score += 3
+        elif bmi > 25:
+            score += 1
+            
+        if family_history == 'yes':
+            score += 3
+            
+        # تحديد النتيجة بناءً على النقاط
+        if score >= 5:
+            result = "مخاطر عالية: يُنصح بمراجعة الطبيب لإجراء الفحوصات اللازمة."
+            alert_class = "danger"
+        elif score >= 3:
+            result = "مخاطر متوسطة: يُفضل تعديل نمط الحياة واتباع نظام صحي."
+            alert_class = "warning"
+        else:
+            result = "مخاطر منخفضة: استمر في الحفاظ على نمط حياتك الصحي!"
+            alert_class = "success"
+            
+        return render_template('result.html', result=result, alert_class=alert_class, score=score)
+        
+    except Exception as e:
+        return f"حدث خطأ في المدخلات: {str(e)}"
+
+if __name__ == '__main__':
+    app.run(debug=True)
